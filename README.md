@@ -2,6 +2,32 @@
 
 Create a challenge of 1–10 YouTube songs, each with its own starting point. Friends unlock 0.5–60 seconds of each song, guess the title, and save their total to a shared leaderboard.
 
+[Play Needle](https://needle-song-challenge.glossyghat.chatgpt.site/) · [Visual design guide](DESIGN.md)
+
+## Screenshots
+
+### Build a challenge
+
+Add songs, detect timestamps from pasted YouTube links, and preview each starting point. The original sage/lime palette, DM Sans and Manrope typography, vinyl logo, and spinning record are preserved.
+
+![Needle challenge builder with song inputs and vinyl record preview](docs/screenshots/challenge-builder.jpg)
+
+### Guess the songs
+
+Start with half a second, unlock longer clips when needed, and earn more points for recognizing songs sooner.
+
+![Needle guessing screen with listening lengths, score, vinyl record, and answer input](docs/screenshots/guessing-game.jpg)
+
+Screenshots show the published application, captured on December 2, 2026.
+
+## How to play
+
+1. Paste a YouTube video link. If it includes a timestamp, the start time fills automatically.
+2. Enter the song title, optionally adding alternative answers separated by `/`.
+3. Add up to 10 songs, preview them, and create a challenge link.
+4. Share the link. Players choose how much of each song to hear, then guess or reveal it.
+5. Finish all songs and save a name and score to that challenge's leaderboard.
+
 ## Run locally
 
 Requires Node.js 22.13 or newer (Node 24 recommended for the SQLite-backed tests).
@@ -57,4 +83,6 @@ Hosting uses a Cloudflare Worker and D1 through Sites. This version needs a serv
 
 This is a casual game, not a cheat-proof competition: a YouTube player can expose a video's identity, and players can start another session. Embedded videos must allow playback. Timing uses the YouTube player clock and a 25ms stop check; network buffering and browser scheduling can affect very short clips. YouTube errors and browser autoplay blocks have recovery messages.
 
-Tests cover parsing, fuzzy answers, all scoring tiers, ten-round progression, score validation, duplicate saves, and challenge-specific leaderboards. The local browser flow has been verified through creation, guessing, completion, saving, and restoring a score. Actual playback depends on YouTube and browser restrictions.
+Tests cover timestamp parsing, fuzzy answers, all scoring tiers, ten-round progression, and challenge-specific leaderboards. They also verify that shorter replays cannot restore points after a reload, each new song resets the listening limit, unfinished games cannot submit a score, and simultaneous saves create only one entry per completed game.
+
+The browser flow has been verified through creation, guessing, completion, saving, and restoring a score. Published YouTube playback was checked at a selected timestamp and stopped after the selected five-second preview. Video availability and browser playback restrictions still depend on YouTube and the browser.
