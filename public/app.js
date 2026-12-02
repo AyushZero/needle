@@ -27,12 +27,7 @@ function addSong() {
   titleStatus.className = 'hint title-status'; titleStatus.setAttribute('role', 'status');
   titleStatus.textContent = 'Paste a link to suggest the title, then review it below.';
   node.querySelector('.song-fields').before(titleStatus);
-  const confirmationLabel = document.createElement('label'); confirmationLabel.className = 'title-confirmation';
-  const confirmation = document.createElement('input'); confirmation.type = 'checkbox'; confirmation.required = true; confirmation.className = 'confirm-title';
-  confirmationLabel.append(confirmation, document.createTextNode('I’ve checked this song title. It’s correct.'));
-  node.append(confirmationLabel);
   let titleTimer, requestVersion = 0, lastVideo = null, autoTitle = '';
-  answerInput.addEventListener('input', () => { confirmation.checked = false; });
   node.querySelector('.youtube').addEventListener('input', () => {
     clearTimeout(titleTimer); const version = ++requestVersion;
     try {
@@ -43,7 +38,7 @@ function addSong() {
       } else node.querySelector('.timestamp-hint').textContent = 'Choose a starting point below.';
       if (lastVideo === parsed.id && autoTitle) return;
       if (lastVideo !== parsed.id) {
-        confirmation.checked = false;
+        
         if (autoTitle && answerInput.value === autoTitle) answerInput.value = '';
         autoTitle = ''; lastVideo = parsed.id;
       }
@@ -53,15 +48,15 @@ function addSong() {
           const result = await api(`/api/youtube-title?v=${encodeURIComponent(parsed.id)}`);
           if (version !== requestVersion || !node.isConnected) return;
           if (!answerInput.value.trim()) {
-            answerInput.value = result.suggestedTitle; autoTitle = result.suggestedTitle; confirmation.checked = false; invalidateShare();
+            answerInput.value = result.suggestedTitle; autoTitle = result.suggestedTitle;  invalidateShare();
           }
-          titleStatus.textContent = `YouTube: ${result.videoTitle}. Check or edit the song title, then confirm it.`;
+          titleStatus.textContent = `YouTube: ${result.videoTitle}. Edit the song title below if needed.`;
         } catch {
-          if (version === requestVersion && node.isConnected) titleStatus.textContent = 'Could not fetch a title. Enter the song name below and confirm it.';
+          if (version === requestVersion && node.isConnected) titleStatus.textContent = 'Could not fetch a title. Enter the song name below.';
         }
       }, 400);
     } catch {
-      lastVideo = null; confirmation.checked = false;
+      lastVideo = null; 
       node.querySelector('.timestamp-hint').textContent = 'Timestamped links fill the start time automatically.';
       titleStatus.textContent = 'Paste a valid link to suggest the title, or enter it yourself.';
     }
@@ -83,7 +78,6 @@ function updateCount() {
 function readSong(card, requireAnswer = true) {
   const parsed = parseYouTube(card.querySelector('.youtube').value), start = timestamp(card.querySelector('.start').value), answer = card.querySelector('.answer').value.trim();
   if (requireAnswer && (!answer || !answer.split('/').every(a => /[\p{L}\p{N}]/u.test(a)))) throw new Error('Add a song title for every accepted answer.');
-  if (requireAnswer && !card.querySelector('.confirm-title').checked) throw new Error('Check and confirm each song title before creating the challenge.');
   return { v: parsed.id, s: start, a: answer };
 }
 $('add-song').onclick = addSong;

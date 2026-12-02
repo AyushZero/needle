@@ -25,7 +25,7 @@ Screenshots show the published application, captured on December 2, 2026.
 Use the header's appearance button for **Light**, **Dark**, or **Auto** (follows your system, including changes while the page is open). Hover over or click **GTAVI** to reveal its pastel-sunset Light and neon-night Dark variants to the right. Your selection is saved on this browser and carries across challenge links.
 
 1. Paste a YouTube video link. If it includes a timestamp, the start time fills automatically.
-2. Review the suggested song title from YouTube, edit it if needed, and tick the confirmation box. You can add alternative answers separated by `/`. If lookup fails, enter the title yourself.
+2. Review the suggested song title from YouTube, and edit it if needed. You can add alternative answers separated by `/`. If lookup fails, enter the title yourself.
 3. Add up to 10 songs, preview them, and create a challenge link.
 4. Share the link. Players choose how much of each song to hear, then guess or reveal it.
 5. Finish all songs and save a name and score to that challenge's leaderboard.
