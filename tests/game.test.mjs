@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { parseYouTube, timestamp } from '../public/parsing.mjs';
+import { act, initialState, STEPS, POINTS, validateSongs, matchesAnswer } from '../lib/game-core.mjs';
+import { handleAPI } from '../lib/game-api.mjs';
+const song = { v: 'dQw4w9WgXcQ', s: 30, a: 'Héy Jude / Beatles Hey Jude' };
+test('minor spelling, spacing, capitalization, accents, and transpositions are accepted', () => {
+  for (const guess of ['dolby wala', 'doldy wala', 'DOLBY  WALYA', 'dolbywalya', 'dolby wlay a']) assert.equal(matchesAnswer(guess, 'Dolby Walya'), true, guess);
+  assert.equal(matchesAnswer('HÉY, JUDE!', 'hey jude'), true);
+  assert.equal(matchesAnswer('Hello', 'Halo'), false);
+  assert.equal(matchesAnswer('one', 'on'), false);
+  assert.equal(matchesAnswer('completely different', 'Dolby Walya'), false);
+  assert.equal(matchesAnswer('dolby', 'Dolby Walya'), false);
+});
+test('YouTube copied timestamp formats, zero, and invalid hosts', () => {
+  for (const [link, expected] of [
+    ['https://youtu.be/dQw4w9WgXcQ?t=90', 90],
+    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s', 90],
+    ['https://youtube.com/watch?v=dQw4w9WgXcQ#t=1:30', 90],
+    ['https://youtube.com/embed/dQw4w9WgXcQ?start=0', 0],
+    ['https://youtube.com/shorts/dQw4w9WgXcQ?t=0.5', 0.5],
+    ['https://youtu.be/dQw4w9WgXcQ?t=1h2m3s', 3723],
+    ['https://youtu.be/dQw4w9WgXcQ', null],
+  ]) assert.equal(parseYouTube(link).start, expected);
+  assert.throws(() => parseYouTube('https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ'));
+  assert.throws(() => timestamp('1:90'));
+  assert.throws(() => timestamp('-2'));
+  assert.equal(timestamp('1:30.5'), 90.5);
+});
+test('all listening levels score correctly; replay cannot restore points', () => {
+  STEPS.forEach((_, index) => {
+    const state = initialState();
+    act(state, [song], 'listen', index);
+    act(state, [song], 'listen', 0);
+    const result = act(state, [song], 'guess', 'HEY, JUDE!');
+    assert.equal(result.result.points, POINTS[index]);
+    assert.equal(result.result.seconds, STEPS[index]);
+    assert.throws(() => act(state, [song], 'guess', 'hey jude'));
+  });
+});
+test('ten rounds, wrong answers, reveals, and boundaries', () => {
+  const songs = validateSongs(Array.from({ length: 10 }, () => song));
+  assert.throws(() => validateSongs([...songs, song]));
+  assert.throws(() => validateSongs([]));
+  const state = initialState();
+  assert.throws(() => act(state, songs, 'guess', 'hey jude'));
+  act(state, songs, 'listen', 0);
+  assert.equal(act(state, songs, 'guess', 'wrong').incorrect, true);
+  assert.equal(state.round, 0);
+  const result = act(state, songs, 'reveal');
+  assert.equal(result.result.points, 0);
+  for (let i = 1; i < 10; i++) { act(state, songs, 'listen', 1); act(state, songs, 'guess', 'Beatles Hey Jude'); }
+  assert.equal(state.round, 10); assert.equal(state.results.reduce((sum, r) => sum + r.points, 0), 7200);
+});
+function testDB() {
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(readFileSync(new URL('../drizzle/0000_flimsy_quicksilver.sql', import.meta.url), 'utf8'));
+  return { prepare(sql) {
+    const statement = sqlite.prepare(sql);
+    const bound = (args = []) => ({
+      bind(...values) { return bound(values); },
+      async first() { return statement.get(...args) ?? null; },
+      async all() { return { results: statement.all(...args) }; },
+      async run() { return { meta: { changes: Number(statement.run(...args).changes) } }; },
+    });
+    return bound();
+  }, close: () => sqlite.close() };
+}
+test('shared leaderboard persists server-calculated scores and saves idempotently', async () => {
+  const db = testDB();
+  const call = async (path, data) => {
+    const response = await handleAPI(new Request(`https://needle.test${path}`, data === undefined ? {} : {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://needle.test' }, body: JSON.stringify(data),
+    }), db);
+    return { status: response.status, data: await response.json() };
+  };
+  try {
+    const created = await call('/api/challenges', { songs: [song, { ...song, a: 'Second Song' }] });
+    assert.equal(created.status, 200); const id = created.data.id;
+    const info = await call(`/api/challenges/${id}`); assert.equal(info.data.songs, undefined);
+    const session = (await call(`/api/challenges/${id}/sessions`, {})).data.session;
+    const action = data => call('/api/session', { session, ...data });
+    assert.equal((await action({ action: 'save', name: 'Too early', points: 999999 })).status, 400);
+    await action({ action: 'listen', step: 2 });
+    await action({ action: 'guess', guess: 'Hey Jude', points: 999999 });
+    await action({ action: 'reveal' });
+    assert.equal((await action({ action: 'save', name: '<script>' })).status, 400);
+    assert.equal((await action({ action: 'save', name: 'Music fan', points: 999999 })).status, 200);
+    await action({ action: 'save', name: 'Duplicate' });
+    const board = (await call(`/api/challenges/${id}/leaderboard`)).data.scores;
+    assert.equal(board.length, 1); assert.equal(board[0].name, 'Music fan'); assert.equal(board[0].points, 600);
+    assert.equal(board[0].correct, 1); assert.equal(board[0].total, 2);
+    const restored = await action({ action: 'status' }); assert.equal(restored.data.state.complete, true); assert.equal(restored.data.savedName, 'Music fan');
+    const second = (await call('/api/challenges', { songs: [song] })).data.id;
+    assert.equal((await call(`/api/challenges/${second}/leaderboard`)).data.scores.length, 0);
+  } finally { db.close(); }
+});
