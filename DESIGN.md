@@ -64,3 +64,5 @@ This file and `AGENTS.md` preserve these preferences for this repository. They d
 The vinyl centre is a second play/pause button. Keep the existing lower control; both share playback state, loading locks, and keyboard access. The centre icon stays upright while the record spins.
 
 The stationary centre button covers the entire record label, hiding NEEDLE/SIDE A cleanly. Both playback controls use filled SVG icons with matching visual weight. After a correct answer or reveal, the video thumbnail fills the player background beneath a 68–92% theme-coloured wash. Clear artwork for the next round to avoid answer spoilers; failed images retain the normal card surface.
+
+Reveal backgrounds use the widescreen thumbnail to avoid baked-in letterbox borders, fading smoothly from an opaque card-colour top into the artwork. Space toggles playback outside text fields and interactive controls, including on the results screen.

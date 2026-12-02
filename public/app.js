@@ -179,6 +179,13 @@ $('play').onclick = () => {
 };
 $('record-play').onclick = () => $('play').onclick();
 $('finish-play').onclick = () => $('play').onclick();
+document.addEventListener('keydown', event => {
+  if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest('input, textarea, select, button, a, [contenteditable], [role="textbox"]')) return;
+  if ((!clip && !session) || ($('game-panel').hidden && $('finish-playback').hidden)) return;
+  event.preventDefault();
+  if (!event.repeat) $('play').onclick();
+});
 function renderSteps() {
   $('steps').replaceChildren();
   STEPS.forEach((seconds, index) => {
@@ -219,7 +226,7 @@ async function answer(action) {
     $('play-error').textContent = ''; $('player-title').textContent = response.result.title;
     $('player-note').textContent = 'Keep listening, or move on whenever you’re ready.';
     clip = { ...response.playback, d: null };
-    $('game-panel').style.setProperty('--song-art', `url("https://i.ytimg.com/vi/${clip.v}/hqdefault.jpg")`);
+    $('game-panel').style.setProperty('--song-art', `url("https://i.ytimg.com/vi/${clip.v}/mqdefault.jpg")`);
     $('game-panel').classList.add('song-revealed');
     playClip(previousVideo === clip.v ? Math.max(clip.s, previousPosition) : clip.s);
   } catch (e) { report(e); } finally { setBusy(false); }
