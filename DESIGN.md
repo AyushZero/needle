@@ -60,3 +60,5 @@ Wrong guesses deduct 100 points from the current song's remaining potential scor
 21. Whatever design system or palette is used, make an actual visual-design document, not a system-design document.
 
 This file and `AGENTS.md` preserve these preferences for this repository. They do not imply account-wide memory storage.
+
+The vinyl centre is a second play/pause button. Keep the existing lower control; both share playback state, loading locks, and keyboard access. The centre icon stays upright while the record spins.

@@ -16,7 +16,7 @@ function setBusy(value) {
   busy = value;
   $('game-panel').setAttribute('aria-busy', String(value));
   $('guess-button').textContent = value ? 'Please wait…' : 'Guess';
-  for (const el of document.querySelectorAll('#steps button, #guess-button, #reveal, #next, #play')) el.disabled = value;
+  for (const el of document.querySelectorAll('#steps button, #guess-button, #reveal, #next, #play, #record-play')) el.disabled = value;
 }
 function report(error, target = 'play-error') { $(target).textContent = error.message || String(error); }
 function addSong() {
@@ -101,10 +101,18 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('share-url').value); $('copy').textContent = 'Copied!'; setTimeout(() => $('copy').textContent = 'Copy link', 1800); }
   catch { $('share-url').select(); $('error').textContent = 'Select and copy the link above.'; }
 };
+function syncPlaybackControls() {
+  const label = `${playing ? 'Pause' : 'Play'} ${clip?.d === null ? 'song' : 'clip'}`;
+  for (const id of ['play', 'record-play']) {
+    $(id).textContent = playing ? 'Ⅱ' : '▶';
+    $(id).setAttribute('aria-label', label);
+    $(id).title = label;
+  }
+}
 function stop() {
   activePlayback = false; playing = false; clearInterval(ticker); player?.pauseVideo?.();
   $('record').classList.remove('playing'); $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Replay clip');
-  $('finish-play').textContent = 'Play song';
+  $('finish-play').textContent = 'Play song'; syncPlaybackControls();
 }
 function loadPlayer() {
   if (playerLoading) return; playerLoading = true;
@@ -130,7 +138,7 @@ window.onYouTubeIframeAPIReady = () => {
       if (event.data === 1) {
         if (!activePlayback || !clip) { player.pauseVideo(); return; }
         playing = true; $('record').classList.add('playing'); $('play').textContent = 'Ⅱ'; $('play').setAttribute('aria-label', 'Pause clip');
-        $('finish-play').textContent = 'Pause song';
+        $('finish-play').textContent = 'Pause song'; syncPlaybackControls();
         clearInterval(ticker);
         ticker = setInterval(() => {
           const time = player.getCurrentTime(), elapsed = Math.max(0, time - clip.s);
@@ -141,7 +149,7 @@ window.onYouTubeIframeAPIReady = () => {
         }, 25);
       } else if (event.data === 0 || event.data === 2) {
         playing = false; clearInterval(ticker); $('record').classList.remove('playing'); $('play').textContent = '▶';
-        $('finish-play').textContent = event.data === 0 ? 'Replay song' : 'Play song';
+        $('finish-play').textContent = event.data === 0 ? 'Replay song' : 'Play song'; syncPlaybackControls();
       }
     },
     onAutoplayBlocked: () => { stop(); report(new Error('Your browser paused playback. Tap the play button to start the clip.')); },
@@ -169,6 +177,7 @@ $('play').onclick = () => {
   }
   if (clip) playClip(); else if (session) listen(state.step < 0 ? 0 : state.step); else playClip();
 };
+$('record-play').onclick = () => $('play').onclick();
 $('finish-play').onclick = () => $('play').onclick();
 function renderSteps() {
   $('steps').replaceChildren();
