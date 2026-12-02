@@ -65,6 +65,8 @@ input::placeholder { color: var(--placeholder); }
 .appearance-panel .gta-toggle { font-weight: 800; letter-spacing: .5px; background: linear-gradient(120deg, #f4b1c9, #cbb2ed, #a5dde3); color: #372343; border-color: #c49bc7; }
 .gta-variants { display: flex; gap: 6px; flex: 1; }
 .gta-variants button { flex: 1; padding: 8px 10px; }
+.audio-engine { position: fixed; left: -10000px; top: 0; width: 360px; height: 210px; pointer-events: none; }
+.finish-playback { display: flex; align-items: center; gap: 16px; margin: 20px 0; color: var(--muted); font-size: 14px; }
 @media(max-width:520px) {
   .header-actions { gap: 12px; }
   .appearance-toggle { padding: 8px; }

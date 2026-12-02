@@ -33,6 +33,8 @@ Timestamped YouTube links fill the start time immediately, including zero timest
 
 Answer matching ignores spacing, punctuation, case, and accents. Titles of five to seven normalized characters allow one edit; titles of eight or more allow up to two edits, never more than 25% of the title. Adjacent swaps count as one edit. Very short titles stay exact. Creators can also specify aliases with `/`.
 
+Wrong guesses deduct 100 points from the current song's remaining potential score, with a zero floor. Show the new available score immediately and replay only the unlocked clip. Correct answers and reveals unlock continued full-song playback from the listening position. Keep pause/resume available between rounds and on the final results screen. Advancing to the next song stops the previous one. Remove the YouTube-player disclosure; the record and music controls remain the player interface. Keep previously earned round results unchanged.
+
 ## User's standing visual-design checklist
 
 1. Delete filler badges.

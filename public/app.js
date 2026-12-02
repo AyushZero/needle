@@ -104,6 +104,7 @@ $('copy').onclick = async () => {
 function stop() {
   activePlayback = false; playing = false; clearInterval(ticker); player?.pauseVideo?.();
   $('record').classList.remove('playing'); $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Replay clip');
+  $('finish-play').textContent = 'Play song';
 }
 function loadPlayer() {
   if (playerLoading) return; playerLoading = true;
@@ -111,29 +112,36 @@ function loadPlayer() {
   script.onerror = () => { playerLoading = false; report(new Error('YouTube could not load. Check your connection and try again.')); };
   document.head.append(script);
 }
-function playClip() {
+function playClip(startAt = clip?.s) {
   if (!clip) { report(new Error('Choose Preview on a song first.')); return; }
   if (!ready) { loadPlayer(); report(new Error('YouTube is loading. Tap play again in a moment.')); return; }
-  stop(); $('play-error').textContent = ''; $('elapsed').textContent = '0:00'; $('progress').style.width = '0'; $('duration').textContent = formatTime(clip.d); $('clip-display').textContent = clip.d;
+  stop(); $('play-error').textContent = ''; $('elapsed').textContent = '0:00'; $('progress').style.width = '0';
+  const fullSong = clip.d === null;
+  $('duration').textContent = fullSong ? 'Full song' : formatTime(clip.d);
+  $('clip-display').textContent = fullSong ? 'Full song' : clip.d; $('clip-unit').textContent = fullSong ? '' : ' second clip';
   activePlayback = true;
-  player.loadVideoById({ videoId: clip.v, startSeconds: clip.s, endSeconds: clip.s + clip.d });
-  $('play-label').textContent = 'Listen closely';
+  player.loadVideoById({ videoId: clip.v, startSeconds: fullSong ? startAt : clip.s, ...(!fullSong ? { endSeconds: clip.s + clip.d } : {}) });
+  $('play-label').textContent = fullSong ? 'Enjoy the song' : 'Listen closely';
 }
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player('youtube-player', { height: 210, width: 360, playerVars: { playsinline: 1, origin: location.origin }, events: {
-    onReady: () => { ready = true; $('play-label').textContent = 'Ready when you are'; },
+    onReady: () => { ready = true; player.getIframe().setAttribute('tabindex', '-1'); player.getIframe().setAttribute('title', 'Song audio playback'); $('play-label').textContent = 'Ready when you are'; },
     onStateChange: event => {
       if (event.data === 1) {
         if (!activePlayback || !clip) { player.pauseVideo(); return; }
         playing = true; $('record').classList.add('playing'); $('play').textContent = 'Ⅱ'; $('play').setAttribute('aria-label', 'Pause clip');
+        $('finish-play').textContent = 'Pause song';
         clearInterval(ticker);
         ticker = setInterval(() => {
           const time = player.getCurrentTime(), elapsed = Math.max(0, time - clip.s);
-          $('progress').style.width = `${Math.min(100, elapsed / clip.d * 100)}%`; $('elapsed').textContent = formatTime(Math.min(clip.d, elapsed));
-          if (time >= clip.s + clip.d || time < clip.s - 0.25) { stop(); $('play-label').textContent = 'Replay this clip'; }
+          const duration = clip.d === null ? Math.max(0, player.getDuration() - clip.s) : clip.d;
+          $('progress').style.width = `${duration ? Math.min(100, elapsed / duration * 100) : 0}%`; $('elapsed').textContent = formatTime(duration ? Math.min(duration, elapsed) : elapsed);
+          if (clip.d === null && duration) $('duration').textContent = formatTime(duration);
+          if (clip.d !== null && (time >= clip.s + clip.d || time < clip.s - 0.25)) { stop(); $('play-label').textContent = 'Replay this clip'; }
         }, 25);
       } else if (event.data === 0 || event.data === 2) {
         playing = false; clearInterval(ticker); $('record').classList.remove('playing'); $('play').textContent = '▶';
+        $('finish-play').textContent = event.data === 0 ? 'Replay song' : 'Play song';
       }
     },
     onAutoplayBlocked: () => { stop(); report(new Error('Your browser paused playback. Tap the play button to start the clip.')); },
@@ -153,22 +161,27 @@ async function listen(step) {
   } catch (e) { report(e); } finally { setBusy(false); }
 }
 $('play').onclick = () => {
-  if (busy || roundEnded) return;
+  if (busy) return;
   if (playing) { stop(); return; }
+  if (roundEnded && clip?.d === null) {
+    const position = player?.getCurrentTime?.() || clip.s, duration = player?.getDuration?.() || 0;
+    playClip(position >= clip.s && position < duration - 0.2 ? position : clip.s); return;
+  }
   if (clip) playClip(); else if (session) listen(state.step < 0 ? 0 : state.step); else playClip();
 };
+$('finish-play').onclick = () => $('play').onclick();
 function renderSteps() {
   $('steps').replaceChildren();
   STEPS.forEach((seconds, index) => {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = `${seconds}s`;
-    button.setAttribute('aria-label', `${seconds} seconds, ${POINTS[Math.max(index, state.step)]} points available`);
+    button.setAttribute('aria-label', `${seconds} seconds, ${Math.max(0, POINTS[Math.max(index, state.step)] - (state.wrongGuesses || 0) * 100)} points available`);
     button.setAttribute('aria-pressed', String(index === state.step)); button.classList.toggle('selected', index === state.step);
     button.onclick = () => listen(index); button.disabled = busy; $('steps').append(button);
   });
-  $('points-available').textContent = `${POINTS[Math.max(0, state.step)].toLocaleString()} points available · longest clip unlocked counts. Replays are free.`;
+  $('points-available').textContent = `${state.availablePoints.toLocaleString()} points available · −100 per wrong guess. Longer clips cost points. Replays are free.`;
 }
 function renderRound() {
-  roundEnded = false; clip = null; stop(); $('video-details').open = false;
+  roundEnded = false; clip = null; stop(); $('clip-unit').textContent = ' second clip';
   $('guess-form').hidden = false; $('listening').hidden = false; $('round-result').hidden = true;
   $('guess').value = ''; $('feedback').textContent = ''; $('play-error').textContent = '';
   $('round-label').textContent = `Song ${state.round + 1} of ${state.total}`; $('score-total').textContent = `${state.points.toLocaleString()} pts`;
@@ -179,22 +192,33 @@ function renderRound() {
 }
 async function answer(action) {
   if (busy || roundEnded) return;
-  setBusy(true); $('feedback').textContent = ''; stop();
+  setBusy(true); $('feedback').textContent = '';
+  const previousVideo = clip?.v, previousPosition = player?.getCurrentTime?.() || clip?.s || 0;
+  stop();
   try {
     const response = await api('/api/session', { session, action, guess: $('guess').value }); state = response.state;
-    if (response.incorrect) { $('feedback').textContent = 'Not quite. Try another title or unlock more of the song.'; return; }
+    if (response.incorrect) {
+      $('feedback').textContent = `Not quite. −100 points for this song; ${state.availablePoints} still available. Try again.`;
+      renderSteps(); if (clip) playClip(); return;
+    }
     roundEnded = true; $('guess-form').hidden = true; $('listening').hidden = true; $('round-result').hidden = false;
     $('score-total').textContent = `${state.points.toLocaleString()} pts`;
-    $('result-text').textContent = `${response.result.correct ? 'You got it!' : 'The song was'} ${response.result.title} · +${response.result.points} points`;
+    $('result-text').textContent = `${response.result.correct ? 'You got it!' : 'The song was'} ${response.result.title} · +${response.result.points} points${response.result.wrongGuesses ? ` · ${response.result.wrongGuesses} wrong ${response.result.wrongGuesses === 1 ? 'guess' : 'guesses'}` : ''}`;
     $('next').textContent = state.complete ? 'See your score' : 'Next song';
-    $('play-label').textContent = 'Round complete'; $('play-error').textContent = '';
+    $('play-error').textContent = ''; $('player-title').textContent = response.result.title;
+    $('player-note').textContent = 'Keep listening, or move on whenever you’re ready.';
+    clip = { ...response.playback, d: null };
+    playClip(previousVideo === clip.v ? Math.max(clip.s, previousPosition) : clip.s);
   } catch (e) { report(e); } finally { setBusy(false); }
 }
 $('guess-form').onsubmit = event => { event.preventDefault(); answer('guess'); };
 $('reveal').onclick = () => answer('reveal');
 $('next').onclick = () => state.complete ? showFinish() : renderRound();
 function showFinish() {
-  stop(); $('game-panel').hidden = true; $('finish').hidden = false; $('leaderboard').hidden = false;
+  $('game-panel').hidden = true; $('finish').hidden = false; $('leaderboard').hidden = false;
+  $('finish-playback').hidden = clip?.d !== null;
+  $('finish-track').textContent = clip?.d === null ? state.results.at(-1).title : '';
+  $('finish-play').textContent = playing ? 'Pause song' : 'Play song';
   $('headline').textContent = 'Mixtape complete.'; $('subtitle').textContent = 'A few seconds. A lot of music memories.';
   $('final-score').textContent = `${state.points.toLocaleString()} pts`;
   $('final-detail').textContent = `${state.correct} of ${state.total} songs guessed · ${state.seconds}s unlocked in total · ${state.total * 1000} possible points`;

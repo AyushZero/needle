@@ -24,7 +24,7 @@ test('Auto tracks system changes, explicit themes persist, and invalid preferenc
   auto.events.storage({ key: 'needle-theme', newValue: 'gta-dark' }); assert.equal(auto.dataset.theme, 'gta-dark');
 });
 import { parseYouTube, timestamp } from '../public/parsing.mjs';
-import { act, initialState, STEPS, POINTS, validateSongs, matchesAnswer } from '../lib/game-core.mjs';
+import { act, initialState, STEPS, POINTS, validateSongs, matchesAnswer, summary } from '../lib/game-core.mjs';
 import { handleAPI } from '../lib/game-api.mjs';
 import { suggestSongTitle, fetchYouTubeTitle } from '../lib/youtube-title.mjs';
 test('YouTube titles become editable suggestions without stripping meaningful subtitles', async () => {
@@ -76,6 +76,24 @@ test('all listening levels score correctly; replay cannot restore points', () =>
     assert.equal(result.result.seconds, STEPS[index]);
     assert.throws(() => act(state, [song], 'guess', 'hey jude'));
   });
+});
+test('wrong guesses reduce the current song score, persist through replay, and never go below zero', () => {
+  const state = initialState();
+  act(state, [song], 'listen', 0);
+  assert.throws(() => act(state, [song], 'guess', '   '));
+  assert.equal(summary(state, 1).availablePoints, 1000);
+  const wrong = act(state, [song], 'guess', 'wrong title');
+  assert.equal(wrong.penalty, 100); assert.equal(wrong.playback, undefined);
+  assert.equal(summary(state, 1).availablePoints, 900);
+  act(state, [song], 'listen', 2); act(state, [song], 'listen', 0);
+  assert.equal(summary(state, 1).availablePoints, 500);
+  for (let i = 0; i < 8; i++) act(state, [song], 'guess', 'another wrong title');
+  assert.equal(summary(state, 1).availablePoints, 0);
+  const result = act(state, [song], 'guess', 'Hey Jude');
+  assert.equal(result.result.points, 0); assert.equal(result.result.wrongGuesses, 9);
+  assert.deepEqual(result.playback, { v: song.v, s: song.s });
+  const revealed = act(initialState(), [song], 'reveal');
+  assert.equal(revealed.result.points, 0); assert.deepEqual(revealed.playback, { v: song.v, s: song.s });
 });
 test('ten rounds, wrong answers, reveals, and boundaries', () => {
   const songs = validateSongs(Array.from({ length: 10 }, () => song));
@@ -130,7 +148,8 @@ test('shared leaderboard persists server-calculated scores and saves idempotentl
     const next = await action({ action: 'status' });
     assert.equal(next.data.state.round, 1);
     assert.equal(next.data.state.step, -1, 'new songs reset listening duration');
-    assert.equal(next.data.state.points, 600, 'short replays cannot restore lost points');
+    assert.equal(next.data.state.points, 500, 'short replays cannot restore listening or wrong-guess penalties');
+    assert.equal(next.data.state.availablePoints, 1000, 'new songs reset wrong-guess penalties');
     await action({ action: 'reveal' });
     assert.equal((await action({ action: 'reveal' })).status, 400, 'completed games cannot advance again');
     assert.equal((await action({ action: 'save', name: '<script>' })).status, 400);
@@ -141,7 +160,7 @@ test('shared leaderboard persists server-calculated scores and saves idempotentl
     assert.deepEqual(concurrentSaves.map(r => r.status), [200, 200]);
     await action({ action: 'save', name: 'Duplicate' });
     const board = (await call(`/api/challenges/${id}/leaderboard`)).data.scores;
-    assert.equal(board.length, 1); assert.equal(board[0].name, 'Music fan'); assert.equal(board[0].points, 600);
+    assert.equal(board.length, 1); assert.equal(board[0].name, 'Music fan'); assert.equal(board[0].points, 500);
     assert.equal(board[0].correct, 1); assert.equal(board[0].total, 2);
     const restored = await action({ action: 'status' }); assert.equal(restored.data.state.complete, true); assert.equal(restored.data.savedName, 'Music fan');
     const second = (await call('/api/challenges', { songs: [song] })).data.id;

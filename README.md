@@ -55,7 +55,9 @@ Apply each migration once to a new local database. Open the local URL printed by
 | 30 seconds | 100 |
 | 60 seconds | 50 |
 
-The longest clip unlocked sets the score. Replays are free, incorrect guesses do not advance the round, and revealing a song earns zero. The server calculates totals; the browser cannot submit a points value. Each completed game can save one named leaderboard entry. Equal scores are ordered by fewer seconds unlocked, then earlier submission.
+The longest clip unlocked sets the base score. Each wrong guess subtracts **100 points from that song**, down to zero. Replays are free; incorrect guesses replay the unlocked clip without advancing the round. Revealing a song earns zero. The server calculates totals; the browser cannot submit a points value. Each completed game can save one named leaderboard entry. Equal scores are ordered by fewer seconds unlocked, then earlier submission.
+
+After a correct answer or reveal, the song continues from the listening position without the clip limit. Pause or resume it, or move to the next song whenever you want. The final song can keep playing on the results screen. There is no visible YouTube-player toggle. Browser autoplay restrictions may require another tap on Play.
 
 Timestamp detection supports `t`, `start`, `time_continue`, and `#t=` with seconds, `1m30s`, or colon-separated times. Creators can still adjust the starting point manually.
 

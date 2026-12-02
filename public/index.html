@@ -16,18 +16,18 @@
       <div class="section-title"><h2 id="player-title">Preview the starting point</h2></div>
       <div id="score-strip" class="score-strip" hidden><span id="round-label"></span><strong id="score-total">0 pts</strong></div>
       <div class="record-area"><div class="record" id="record" aria-hidden="true"><div class="record-label"><span>NEEDLE</span><b>♪</b><small>SIDE A</small></div></div></div>
-      <p class="clip-caption"><span id="clip-display">5</span> second clip</p>
+      <p class="clip-caption"><span id="clip-display">5</span><span id="clip-unit"> second clip</span></p>
       <div id="listening" hidden><label>How much do you need?</label><div id="steps" class="steps" role="group" aria-label="Clip length"></div><p id="points-available" class="hint"></p></div>
       <div class="play-controls"><button id="play" class="play-button" aria-label="Play clip">▶</button><div><strong id="play-label">Give it a spin</strong><p id="player-note">Use Preview on any song to check its starting point.</p></div></div>
       <div class="progress"><div id="progress"></div></div><div class="time-labels"><span id="elapsed">0:00</span><span id="duration">0:05</span></div>
       <p id="play-error" class="error" role="status"></p>
-      <details id="video-details"><summary>Show YouTube player <span>· may reveal the song</span></summary><div id="youtube-player"></div></details>
+      <div class="audio-engine" aria-hidden="true"><div id="youtube-player"></div></div>
       <form id="guess-form" hidden><label for="guess">Name that song</label><div class="share-row"><input id="guess" required maxlength="120" placeholder="Your best guess…" autocomplete="off"><button id="guess-button" class="small-button" type="submit">Guess</button></div><p id="feedback" role="status"></p><button class="text-button" id="reveal" type="button">Reveal song · 0 points</button></form>
       <div id="round-result" class="round-result" hidden><p id="result-text" role="status"></p><button id="next" class="primary">Next song</button></div>
-      <p id="creator-rules" class="hint rules">Start with half a second. Unlock up to a minute.<br>Less listening = more points. Replays are free.</p>
+      <p id="creator-rules" class="hint rules">Start with half a second. Unlock up to a minute.<br>Wrong guesses cost 100 points. Replays are free.</p>
     </section>
     <section id="finish" class="panel finish" hidden>
-      <h2>Your score</h2><div id="final-score" class="final-score"></div><p id="final-detail"></p><ol id="results-list" class="results-list"></ol>
+      <h2>Your score</h2><div id="final-score" class="final-score"></div><p id="final-detail"></p><div id="finish-playback" class="finish-playback" hidden><button id="finish-play" class="small-button" type="button">Pause song</button><span id="finish-track"></span></div><ol id="results-list" class="results-list"></ol>
       <form id="save-form"><label for="name">Put your name on the leaderboard</label><div class="share-row"><input id="name" placeholder="Your name" required minlength="2" maxlength="24" autocomplete="nickname"><button id="save-button" class="small-button" type="submit">Save score</button></div><p class="hint">Your name and score will be visible to people with this challenge link.</p></form><p id="save-status" role="status"></p><p id="save-error" class="error" role="alert"></p><a class="text-button" href="/">Make a challenge for your friends</a>
     </section>
     <section id="leaderboard" class="panel leaderboard" hidden><div class="section-title"><h2>This mixtape's leaderboard</h2><button id="refresh-board" class="text-button">Refresh</button></div><p id="board-status" role="status"></p><div class="table-wrap"><table id="board-table" hidden><thead><tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Songs</th><th scope="col">Points</th></tr></thead><tbody id="board-rows"></tbody></table></div><p class="hint">Top 50 scores. Ties favour fewer seconds, then the earlier finish.</p></section>
