@@ -21,6 +21,8 @@ The user's latest preference explicitly restores the original font, colors, logo
 
 ## Game interaction
 
+Pasting a YouTube link suggests a song title. Show the original video title as context, keep the answer field editable, and require the creator to check a confirmation box before creating the challenge. Editing the title or changing the video resets confirmation. Never overwrite a manually entered title when a lookup finishes. On lookup failure, allow manual entry and confirmation.
+
 Timestamped YouTube links fill the start time immediately, including zero timestamps. Each song can be adjusted independently. Clip lengths are chosen by the receiver: 0.5, 2, 5, 10, 15, 30, and 60 seconds, worth 1000, 800, 600, 400, 250, 100, and 50 points. The longest unlocked clip determines points; replaying is free. A reveal earns zero. Scores are calculated on the server and saved once per game with a visible player name.
 
 Answer matching ignores spacing, punctuation, case, and accents. Titles of five to seven normalized characters allow one edit; titles of eight or more allow up to two edits, never more than 25% of the title. Adjacent swaps count as one edit. Very short titles stay exact. Creators can also specify aliases with `/`.

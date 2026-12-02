@@ -5,6 +5,22 @@ import { readFileSync } from 'node:fs';
 import { parseYouTube, timestamp } from '../public/parsing.mjs';
 import { act, initialState, STEPS, POINTS, validateSongs, matchesAnswer } from '../lib/game-core.mjs';
 import { handleAPI } from '../lib/game-api.mjs';
+import { suggestSongTitle, fetchYouTubeTitle } from '../lib/youtube-title.mjs';
+test('YouTube titles become editable suggestions without stripping meaningful subtitles', async () => {
+  assert.equal(suggestSongTitle('Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)'), 'Never Gonna Give You Up');
+  assert.equal(suggestSongTitle('Artist — Song Name [Official Audio]'), 'Song Name');
+  assert.equal(suggestSongTitle('Song (Part II)'), 'Song (Part II)');
+  assert.equal(suggestSongTitle('Dolby Walya | Official Music Video'), 'Dolby Walya');
+  let requested;
+  const result = await fetchYouTubeTitle('dQw4w9WgXcQ', async url => {
+    requested = new URL(url); return Response.json({title:'Artist - Song (Official Video)'});
+  });
+  assert.equal(requested.hostname, 'www.youtube.com');
+  assert.equal(requested.searchParams.get('url'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  assert.equal(result.suggestedTitle, 'Song');
+  await assert.rejects(fetchYouTubeTitle('https://example.com', () => { throw Error('must not fetch'); }), /Invalid YouTube/);
+  await assert.rejects(fetchYouTubeTitle('dQw4w9WgXcQ', async () => new Response('', {status:404})), /manually/);
+});
 const song = { v: 'dQw4w9WgXcQ', s: 30, a: 'Héy Jude / Beatles Hey Jude' };
 test('minor spelling, spacing, capitalization, accents, and transpositions are accepted', () => {
   for (const guess of ['dolby wala', 'doldy wala', 'DOLBY  WALYA', 'dolbywalya', 'dolby wlay a']) assert.equal(matchesAnswer(guess, 'Dolby Walya'), true, guess);

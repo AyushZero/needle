@@ -86,6 +86,9 @@ input:focus { box-shadow: 0 0 0 3px #a9bf7430; }
 .steps button.selected { background: var(--lime); color: #293516; border-color: #718948; }
 .steps button:hover { background: #e3edc9; }
 .final-score { font-family: 'Manrope', sans-serif; }
+.title-status { overflow-wrap: anywhere; }
+.title-confirmation { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; padding: 4px 0 12px; cursor: pointer; }
+.song-card .title-confirmation input { width: 18px; height: 18px; min-width: 18px; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
 @keyframes vinyl-spin { to { transform: rotate(360deg); } }
 @media (max-width: 760px) {
   header { height: 78px; }

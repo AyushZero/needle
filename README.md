@@ -23,7 +23,7 @@ Screenshots show the published application, captured on December 2, 2026.
 ## How to play
 
 1. Paste a YouTube video link. If it includes a timestamp, the start time fills automatically.
-2. Enter the song title, optionally adding alternative answers separated by `/`.
+2. Review the suggested song title from YouTube, edit it if needed, and tick the confirmation box. You can add alternative answers separated by `/`. If lookup fails, enter the title yourself.
 3. Add up to 10 songs, preview them, and create a challenge link.
 4. Share the link. Players choose how much of each song to hear, then guess or reveal it.
 5. Finish all songs and save a name and score to that challenge's leaderboard.
