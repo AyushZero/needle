@@ -79,8 +79,17 @@ input::placeholder { color: var(--placeholder); }
 
 /* Keep the centre control upright while the vinyl spins. */
 .record-area { position: relative; }
-.record-label b { visibility: hidden; }
-.record-play { position: absolute; top: calc(50% - 3px); left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--record-label); color: var(--record-ink); font-size: 22px; line-height: 1; z-index: 1; }
+.record-label { visibility: hidden; }
+.record-play { position: absolute; top: calc(50% - 3px); left: 50%; transform: translate(-50%, -50%); width: 88px; height: 88px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--record-label); color: var(--record-ink); font-size: 22px; line-height: 1; z-index: 1; }
 .record-play:hover { box-shadow: 0 0 0 3px var(--record-ink); }
 .record-play:focus-visible { outline: 3px solid var(--record-ink); outline-offset: 3px; }
 @media (max-width: 760px) { .record-play { top: calc(50% - 6px); } }
+
+.play-button { display: grid; place-items: center; padding: 0; }
+.play-button svg, .record-play svg { width: 24px; height: 24px; fill: currentColor; }
+.record-play svg { width: 30px; height: 30px; }
+@media (max-width: 760px) { .challenge .record-play { width: 76px; height: 76px; } }
+/* Reveal artwork only after the round is resolved, with a contrast-preserving wash. */
+.player.song-revealed { isolation: isolate; position: relative; background: var(--player); }
+.player.song-revealed::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(to bottom, color-mix(in srgb, var(--player) 68%, transparent), color-mix(in srgb, var(--player) 92%, transparent)), var(--song-art) center / cover no-repeat; opacity: 1; animation: artwork-in .3s ease-out; pointer-events: none; }
+@keyframes artwork-in { from { opacity: 0; } to { opacity: 1; } }

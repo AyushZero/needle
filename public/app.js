@@ -104,7 +104,7 @@ $('copy').onclick = async () => {
 function syncPlaybackControls() {
   const label = `${playing ? 'Pause' : 'Play'} ${clip?.d === null ? 'song' : 'clip'}`;
   for (const id of ['play', 'record-play']) {
-    $(id).textContent = playing ? 'Ⅱ' : '▶';
+    $(id).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${playing ? '<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>' : '<path d="M6 3.5v17L21 12z"/>'}</svg>`;
     $(id).setAttribute('aria-label', label);
     $(id).title = label;
   }
@@ -190,6 +190,8 @@ function renderSteps() {
   $('points-available').textContent = `${state.availablePoints.toLocaleString()} points available · −100 per wrong guess. Longer clips cost points. Replays are free.`;
 }
 function renderRound() {
+  $('game-panel').classList.remove('song-revealed');
+  $('game-panel').style.removeProperty('--song-art');
   roundEnded = false; clip = null; stop(); $('clip-unit').textContent = ' second clip';
   $('guess-form').hidden = false; $('listening').hidden = false; $('round-result').hidden = true;
   $('guess').value = ''; $('feedback').textContent = ''; $('play-error').textContent = '';
@@ -217,6 +219,8 @@ async function answer(action) {
     $('play-error').textContent = ''; $('player-title').textContent = response.result.title;
     $('player-note').textContent = 'Keep listening, or move on whenever you’re ready.';
     clip = { ...response.playback, d: null };
+    $('game-panel').style.setProperty('--song-art', `url("https://i.ytimg.com/vi/${clip.v}/hqdefault.jpg")`);
+    $('game-panel').classList.add('song-revealed');
     playClip(previousVideo === clip.v ? Math.max(clip.s, previousPosition) : clip.s);
   } catch (e) { report(e); } finally { setBusy(false); }
 }
@@ -290,4 +294,5 @@ async function boot() {
   } catch (e) { report(e, 'page-error'); if (challengeId) $('game-panel').hidden = true; }
   finally { setBusy(false); }
 }
+syncPlaybackControls();
 boot();

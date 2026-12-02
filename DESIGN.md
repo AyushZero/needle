@@ -62,3 +62,5 @@ Wrong guesses deduct 100 points from the current song's remaining potential scor
 This file and `AGENTS.md` preserve these preferences for this repository. They do not imply account-wide memory storage.
 
 The vinyl centre is a second play/pause button. Keep the existing lower control; both share playback state, loading locks, and keyboard access. The centre icon stays upright while the record spins.
+
+The stationary centre button covers the entire record label, hiding NEEDLE/SIDE A cleanly. Both playback controls use filled SVG icons with matching visual weight. After a correct answer or reveal, the video thumbnail fills the player background beneath a 68–92% theme-coloured wash. Clear artwork for the next round to avoid answer spoilers; failed images retain the normal card surface.
