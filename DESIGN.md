@@ -66,3 +66,5 @@ The vinyl centre is a second play/pause button. Keep the existing lower control;
 The stationary centre button covers the entire record label, hiding NEEDLE/SIDE A cleanly. Both playback controls use filled SVG icons with matching visual weight. After a correct answer or reveal, the video thumbnail fills the player background beneath a 68–92% theme-coloured wash. Clear artwork for the next round to avoid answer spoilers; failed images retain the normal card surface.
 
 Reveal backgrounds use the widescreen thumbnail to avoid baked-in letterbox borders, fading smoothly from an opaque card-colour top into the artwork. Space toggles playback outside text fields and interactive controls, including on the results screen.
+
+The creation result includes a separate leaderboard URL with copy and view actions. This read-only view does not start a session or load the music player; it provides Refresh, an empty state, and a link to play the challenge.

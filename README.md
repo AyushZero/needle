@@ -90,3 +90,5 @@ This is a casual game, not a cheat-proof competition: a YouTube player can expos
 Tests cover timestamp parsing, fuzzy answers, all scoring tiers, ten-round progression, and challenge-specific leaderboards. They also verify that shorter replays cannot restore points after a reload, each new song resets the listening limit, unfinished games cannot submit a score, and simultaneous saves create only one entry per completed game.
 
 The browser flow has been verified through creation, guessing, completion, saving, and restoring a score. Published YouTube playback was checked at a selected timestamp and stopped after the selected five-second preview. Video availability and browser playback restrictions still depend on YouTube and the browser.
+
+After creating a challenge, use **View leaderboard** or copy its separate leaderboard link. The `?c=…&view=leaderboard` page shows scores without starting a game; use Refresh to fetch the latest entries.

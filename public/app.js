@@ -87,6 +87,7 @@ $('create-form').onsubmit = async event => {
     const songs = Array.from($('song-list').children, card => readSong(card));
     const result = await api('/api/challenges', { songs });
     const link = `${location.origin}/?c=${result.id}`;
+    $('leaderboard-url').value = `${link}&view=leaderboard`; $('view-board').href = $('leaderboard-url').value;
     $('share-url').value = link; $('try').href = link; $('share').hidden = false;
     $('share').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (e) { report(e, 'error'); } finally { $('create-button').disabled = false; $('create-button').textContent = 'Create challenge'; }
@@ -94,6 +95,10 @@ $('create-form').onsubmit = async event => {
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('share-url').value); $('copy').textContent = 'Copied!'; setTimeout(() => $('copy').textContent = 'Copy link', 1800); }
   catch { $('share-url').select(); $('error').textContent = 'Select and copy the link above.'; }
+};
+$('copy-board').onclick = async () => {
+  try { await navigator.clipboard.writeText($('leaderboard-url').value); $('copy-board').textContent = 'Copied!'; setTimeout(() => $('copy-board').textContent = 'Copy leaderboard link', 1800); }
+  catch { $('leaderboard-url').select(); $('error').textContent = 'Select and copy the leaderboard link above.'; }
 };
 function syncPlaybackControls() {
   const label = `${playing ? 'Pause' : 'Play'} ${clip?.d === null ? 'song' : 'clip'}`;
@@ -250,7 +255,7 @@ async function loadBoard() {
   try {
     const { scores } = await api(`/api/challenges/${challengeId}/leaderboard`);
     $('board-rows').replaceChildren(); $('board-table').hidden = !scores.length;
-    $('board-status').textContent = scores.length ? '' : 'The first spot is yours. Save your score to start the board.';
+    $('board-status').textContent = scores.length ? '' : 'No scores yet. Share the challenge and check back after your friends finish.';
     scores.forEach((score, index) => {
       const row = document.createElement('tr');
       for (const value of [index + 1, score.name, `${score.correct}/${score.total}`, score.points.toLocaleString()]) {
@@ -269,7 +274,9 @@ $('save-form').onsubmit = async event => {
   } catch (e) { report(e, 'save-error'); } finally { $('save-button').disabled = false; $('save-button').textContent = 'Save score'; }
 };
 async function boot() {
-  addSong(); loadPlayer();
+  addSong();
+  const boardOnly = new URLSearchParams(location.search).get('view') === 'leaderboard';
+  if (!boardOnly) loadPlayer();
   challengeId = new URLSearchParams(location.search).get('c');
   try {
     if (!challengeId && location.hash.startsWith('#play=')) {
@@ -282,7 +289,14 @@ async function boot() {
     document.body.classList.add('challenge'); $('creator').hidden = true; $('creator-rules').hidden = true; $('score-strip').hidden = false;
     $('headline').textContent = 'How quickly can you name them?'; $('subtitle').textContent = 'Unlock longer clips when you need them. Fewer seconds earn more points.';
     setBusy(true);
-    await api(`/api/challenges/${challengeId}`);
+    const challenge = await api(`/api/challenges/${challengeId}`);
+    if (boardOnly) {
+      $('game-panel').hidden = true; $('leaderboard').hidden = false;
+      $('headline').textContent = 'Your mixtape’s leaderboard';
+      $('subtitle').textContent = `${challenge.total} ${challenge.total === 1 ? 'song' : 'songs'}. See who recognised them fastest.`;
+      $('board-play').href = `/?c=${challengeId}`; $('board-play').hidden = false;
+      await loadBoard(); return;
+    }
     session = recall(`needle:${challengeId}`);
     if (session) {
       const result = await api('/api/session', { session, action: 'status' });

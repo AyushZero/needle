@@ -93,3 +93,5 @@ input::placeholder { color: var(--placeholder); }
 .player.song-revealed { isolation: isolate; position: relative; background: var(--player); }
 .player.song-revealed::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(to bottom, var(--player) 0%, color-mix(in srgb, var(--player) 88%, transparent) 15%, color-mix(in srgb, var(--player) 68%, transparent) 42%, color-mix(in srgb, var(--player) 92%, transparent) 100%), var(--song-art) center / cover no-repeat; opacity: 1; animation: artwork-in .3s ease-out; pointer-events: none; }
 @keyframes artwork-in { from { opacity: 0; } to { opacity: 1; } }
+
+.leaderboard-share { margin-top: 20px; }
