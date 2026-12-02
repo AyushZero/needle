@@ -2,6 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+test('Auto tracks system changes, explicit themes persist, and invalid preferences fall back', () => {
+  const code = readFileSync(new URL('../public/appearance.js', import.meta.url), 'utf8');
+  function boot(saved, dark) {
+    const dataset = {}, events = {}, media = { matches: dark, addEventListener: (_, fn) => events.system = fn };
+    runInNewContext(code, {
+      localStorage: { getItem: () => saved }, matchMedia: () => media,
+      document: { documentElement: { dataset }, getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+      addEventListener: (type, fn) => events[type] = fn,
+    });
+    return { dataset, media, events };
+  }
+  const auto = boot(null, true);
+  assert.equal(auto.dataset.theme, 'dark');
+  auto.media.matches = false; auto.events.system(); assert.equal(auto.dataset.theme, 'light');
+  for (const mode of ['light', 'dark', 'gta-light', 'gta-dark']) {
+    const explicit = boot(mode, true); explicit.media.matches = false; explicit.events.system(); assert.equal(explicit.dataset.theme, mode);
+  }
+  assert.equal(boot('invalid', false).dataset.themePreference, 'auto');
+  auto.events.storage({ key: 'needle-theme', newValue: 'gta-dark' }); assert.equal(auto.dataset.theme, 'gta-dark');
+});
 import { parseYouTube, timestamp } from '../public/parsing.mjs';
 import { act, initialState, STEPS, POINTS, validateSongs, matchesAnswer } from '../lib/game-core.mjs';
 import { handleAPI } from '../lib/game-api.mjs';
