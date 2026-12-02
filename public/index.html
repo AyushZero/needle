@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="description" content="Make a mixtape mystery. Guess up to ten songs, unlock longer snippets, and compare scores with friends."><title>Needle — Guess the song</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="description" content="Make a mixtape mystery. Guess up to ten songs, unlock longer snippets, and compare scores with friends."><title>Needle — Guess the song</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/theme.css"></head>
 <body>
-<header><a class="brand" href="/">needle</a><a class="text-button" href="/">New challenge</a></header>
+<header><a class="brand" href="/" aria-label="Needle home"><span class="logo" aria-hidden="true">◉</span>needle<span class="brand-dot" aria-hidden="true">.</span></a><a class="text-button" href="/">New challenge <span aria-hidden="true">＋</span></a></header>
 <main>
-  <section class="intro"><h1 id="headline">Make a song challenge.</h1><p id="subtitle">Add up to 10 songs, choose where they start, and share with friends.</p></section>
+  <section class="intro"><h1 id="headline">You know the songs.<br><span class="headline-soft">Do your friends?</span></h1><p id="subtitle">Pick up to 10 songs. Drop a link. See who needs the fewest seconds.</p></section>
   <p id="page-error" class="error" role="alert"></p>
   <div class="workspace">
     <section class="editor panel" id="creator">
@@ -15,7 +15,8 @@
     <section class="player panel" id="game-panel">
       <div class="section-title"><h2 id="player-title">Preview the starting point</h2></div>
       <div id="score-strip" class="score-strip" hidden><span id="round-label"></span><strong id="score-total">0 pts</strong></div>
-      <div class="listening-display" id="record"><span id="clip-display">5</span><small>seconds</small></div>
+      <div class="record-area"><div class="record" id="record" aria-hidden="true"><div class="record-label"><span>NEEDLE</span><b>♪</b><small>SIDE A</small></div></div></div>
+      <p class="clip-caption"><span id="clip-display">5</span> second clip</p>
       <div id="listening" hidden><label>How much do you need?</label><div id="steps" class="steps" role="group" aria-label="Clip length"></div><p id="points-available" class="hint"></p></div>
       <div class="play-controls"><button id="play" class="play-button" aria-label="Play clip">▶</button><div><strong id="play-label">Give it a spin</strong><p id="player-note">Use Preview on any song to check its starting point.</p></div></div>
       <div class="progress"><div id="progress"></div></div><div class="time-labels"><span id="elapsed">0:00</span><span id="duration">0:05</span></div>

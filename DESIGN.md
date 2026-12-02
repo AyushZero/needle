@@ -2,19 +2,21 @@
 
 ## Product direction
 
-A focused song-challenge tool. The first screen shows the editable song list and a working preview. The receiving screen gives listening lengths, guessing, and the score most of the space. There is no marketing hero, decorative record, filler badge, or slogan.
+A focused song-challenge tool with the original Needle personality: a vinyl logo, spinning music disc, soft sage surfaces, lime accents, and expressive typography. The first screen shows the editable song list and a working preview. The receiving screen gives listening lengths, guessing, and the score most of the space.
+
+The user's latest preference explicitly restores the original font, colors, logo, and music disc. Interpret the 21-point checklist as a request for clear hierarchy and polish, not removal of this character. The record is intentional and spins only during playback. Preserve these features in future revisions.
 
 ## Design system
 
-- **Typeface:** system sans-serif throughout; no decorative italics or monospace. Body and inputs 16px; supporting text 14px; headings 28–44px with balanced wrapping.
-- **Colors:** canvas `#F6F8F7`, surface `#FFFFFF`, primary text `#19251F`, secondary text `#526159`, border `#D8E1DB`. Accent `#216B46`, hover `#185435`, selected surface `#EAF4EE`. Errors `#A1322B` on `#FFF2EF`.
-- **Contrast:** dark green primary buttons with white text. Supporting copy uses the secondary token, not low-opacity gray. Input borders and focus rings remain visible.
+- **Typeface:** DM Sans for body and controls; Manrope for the wordmark and headings, with system sans-serif fallbacks. Body and inputs 16px; supporting text 14px; headings 32–56px with balanced wrapping. No random italics or monospace.
+- **Colors:** canvas `#F5F6F2`, surface `#FFFFFF`, player surface `#EEF1E7`, primary text `#242621`, secondary text `#5E6854`, border `#D9DDD1`. Lime accent `#D5EB93`, hover `#C6E27A`, dark olive `#3F542B`. Errors `#A1322B` on `#FFF2EF`.
+- **Contrast:** lime primary buttons with dark olive text. Supporting copy uses a readable olive token rather than the original pale gray. Input borders and focus rings remain visible.
 - **Spacing:** 4px base; use 8, 12, 16, 24, 32, and 48px. Group labels closely with their inputs, separate song entries by 24px, separate major sections by 32px.
 - **Geometry:** panels use a 16px radius with an 8px inset control radius. The inset relationship is outer radius minus the relevant 8px inset, not arbitrary nested rounding. Inputs and buttons share the same 8px radius. Avoid unnecessary nested panels.
 - **Layout:** max width 1200px. Desktop builder uses roughly 60% for songs and 40% for preview. The game is a single column up to 760px. Below 760px, use one column, full-width primary actions, and wrapping controls.
 - **Hierarchy:** one clear primary action per step: Create challenge, Guess, Next song, Save score. Secondary actions are quiet text or outlined controls. The creator starts with one song and grows to ten.
 - **Numbers:** use tabular numerals for times, points, track counts, and leaderboard values.
-- **Icons:** only functional play/pause and add/remove affordances; no decorative stars, disks, or icon badges. Text labels carry meaning.
+- **Icons:** restore the original vinyl wordmark symbol and music disc. Use simple play/pause and add/remove affordances consistently; no filler badges or unrelated decorative stars. Text labels carry meaning.
 - **Feedback:** disable pending controls, show specific loading copy, announce errors and results through live regions, and animate result appearance for 160ms. Respect reduced-motion preferences.
 
 ## Game interaction

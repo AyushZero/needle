@@ -1,0 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* Needle's original identity, on top of the shared layout and controls. */
+:root {
+  --canvas: #f5f6f2;
+  --surface: #ffffff;
+  --text: #242621;
+  --muted: #5e6854;
+  --border: #d9ddd1;
+  --accent: #3f542b;
+  --accent-hover: #303f23;
+  --accent-soft: #e6edda;
+  --lime: #d5eb93;
+  --lime-hover: #c6e27a;
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+header { height: 96px; }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -1.5px;
+}
+.logo { font-size: 35px; line-height: 1; }
+.brand-dot { color: #789644; margin-left: -8px; }
+main { padding-top: 44px; }
+h1 {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(36px, 4.3vw, 56px);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -2.5px;
+  margin-bottom: 20px;
+}
+.headline-soft { color: #69745d; }
+.intro { margin-bottom: 36px; }
+.section-title h2 { font-family: 'Manrope', sans-serif; font-weight: 600; }
+.primary { background: var(--lime); color: #293516; }
+.primary:hover { background: var(--lime-hover); }
+input { background: #fafbf8; border-color: #b5bfaa; }
+input:focus { box-shadow: 0 0 0 3px #a9bf7430; }
+.add-song { background: #fafbf8; border-color: #b5bfaa; }
+.player { background: #eef1e7; }
+.record-area { display: grid; place-items: center; padding: 10px 0 16px; }
+.record {
+  width: 218px;
+  height: 218px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #252820 0px, #252820 2px, #34372f 3px, #272a23 4px);
+  box-shadow: 0 11px 20px #282d2725;
+  display: grid;
+  place-items: center;
+  position: relative;
+  animation: vinyl-spin 5s linear infinite;
+  animation-play-state: paused;
+}
+.record::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent, #ffffff10, transparent, #ffffff0d, transparent);
+}
+.record-label {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #d4e79f;
+  color: #3c4d28;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.record-label span { font-size: 9px; letter-spacing: 2px; }
+.record-label b { font-size: 30px; line-height: 35px; }
+.record-label small { font-size: 8px; letter-spacing: 1px; }
+.record.playing { animation-play-state: running; }
+.clip-caption { margin: 0 0 24px; text-align: center; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.play-button { border-radius: 50%; background: white; color: var(--accent); border: 1px solid #c5cfb9; }
+.play-button:hover { background: var(--lime); }
+.steps button { background: #fafbf7; border-color: #b5bfaa; }
+.steps button.selected { background: var(--lime); color: #293516; border-color: #718948; }
+.steps button:hover { background: #e3edc9; }
+.final-score { font-family: 'Manrope', sans-serif; }
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  header { height: 78px; }
+  main { padding-top: 32px; }
+  h1 { font-size: 38px; letter-spacing: -1.8px; }
+  .intro { margin-bottom: 28px; }
+  .record { width: 190px; height: 190px; }
+  .record-area { padding-top: 4px; }
+  .challenge .record { width: 166px; height: 166px; }
+  .challenge .record-label { width: 76px; height: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .record { animation: none; } }

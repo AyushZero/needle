@@ -84,10 +84,24 @@ test('shared leaderboard persists server-calculated scores and saves idempotentl
     const action = data => call('/api/session', { session, ...data });
     assert.equal((await action({ action: 'save', name: 'Too early', points: 999999 })).status, 400);
     await action({ action: 'listen', step: 2 });
+    await action({ action: 'listen', step: 0 });
+    const resumed = await action({ action: 'status' });
+    assert.equal(resumed.data.state.step, 2, 'reload retains the longest unlocked clip');
+    assert.equal((await action({ action: 'guess', guess: 'Wrong title' })).data.incorrect, true);
+    assert.equal((await action({ action: 'status' })).data.state.round, 0, 'wrong guesses do not advance');
     await action({ action: 'guess', guess: 'Hey Jude', points: 999999 });
+    const next = await action({ action: 'status' });
+    assert.equal(next.data.state.round, 1);
+    assert.equal(next.data.state.step, -1, 'new songs reset listening duration');
+    assert.equal(next.data.state.points, 600, 'short replays cannot restore lost points');
     await action({ action: 'reveal' });
+    assert.equal((await action({ action: 'reveal' })).status, 400, 'completed games cannot advance again');
     assert.equal((await action({ action: 'save', name: '<script>' })).status, 400);
-    assert.equal((await action({ action: 'save', name: 'Music fan', points: 999999 })).status, 200);
+    const concurrentSaves = await Promise.all([
+      action({ action: 'save', name: 'Music fan', points: 999999 }),
+      action({ action: 'save', name: 'Music fan', points: 999999 }),
+    ]);
+    assert.deepEqual(concurrentSaves.map(r => r.status), [200, 200]);
     await action({ action: 'save', name: 'Duplicate' });
     const board = (await call(`/api/challenges/${id}/leaderboard`)).data.scores;
     assert.equal(board.length, 1); assert.equal(board[0].name, 'Music fan'); assert.equal(board[0].points, 600);
